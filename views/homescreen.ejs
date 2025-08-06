@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ana Sayfa - Zirve</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'apple-light': '#f5f5f7',
+                        'apple-dark': '#1d1d1f',
+                        'apple-blue': '#0071e3',
+                        'apple-gray': '#86868b',
+                        'apple-green': '#34c759',
+                        'apple-purple': '#af52de',
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.5s ease-out',
+                        'fade-in-up': 'fadeInUp 0.5s ease-out',
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        :root {
+            --primary: #0071e3;
+            --primary-light: rgba(0, 113, 227, 0.1);
+            --text: #1d1d1f;
+            --text-light: #86868b;
+            --bg: #f5f5f7;
+            --card-bg: rgba(255, 255, 255, 0.9);
+            --border: rgba(134, 134, 139, 0.2);
+            --grid-color: rgba(0, 0, 0, 0.05);
+        }
+
+        [data-theme="dark"] {
+            --bg: #0a0a0a;
+            --card-bg: rgba(25, 25, 25, 0.95);
+            --text: #ffffff;
+            --text-light: #a1a1aa;
+            --border: rgba(255, 255, 255, 0.1);
+            --grid-color: rgba(255, 255, 255, 0.03);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg);
+            background-image: 
+                linear-gradient(var(--grid-color) 1px, transparent 1px), 
+                linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
+            background-size: 24px 24px;
+            animation: gridMove 30s linear infinite;
+            color: var(--text);
+            transition: all 0.3s ease;
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        @keyframes gridMove {
+            0% { background-position: 0 0, 0 0; }
+            100% { background-position: 24px 24px, 24px 24px; }
+        }
+
+        /* Mobile Overlay */
+        .mobile-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 998;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(4px);
+        }
+
+        .mobile-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* Mobile Toggle Button */
+        .mobile-toggle {
+            position: fixed;
+            top: 1rem;
+            left: 1rem;
+            z-index: 1001;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            color: var(--text);
+            border-radius: 12px;
+            width: 48px;
+            height: 48px;
+            font-size: 1.1rem;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .mobile-toggle:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 25px rgba(0,0,0,0.15);
+        }
+
+        /* Theme Toggle Button */
+        .theme-toggle-btn {
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            z-index: 1001;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            color: var(--text);
+            border-radius: 12px;
+            width: 48px;
+            height: 48px;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .theme-toggle-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 25px rgba(0,0,0,0.15);
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 280px;
+            height: 100vh;
+            background: var(--card-bg);
+            border-right: 1px solid var(--border);
+            backdrop-filter: blur(20px);
+            z-index: 1000;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        .sidebar-close-btn {
+            display: none;
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: none;
+            border: none;
+            color: var(--text);
+            font-size: 1.5rem;
+            cursor: pointer;
+            z-index: 1001;
+            transition: color 0.3s ease;
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .sidebar-close-btn:hover {
+            color: var(--primary);
+            background: var(--primary-light);
+        }
+
+        .sidebar-header {
+            padding: 2rem 1.5rem 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .sidebar-title {
+            font-size: 1.75rem;
+            font-weight: 700;
+            background: linear-gradient(45deg, var(--primary), #0056b3);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 0.25rem;
+        }
+
+        .sidebar-subtitle {
+            font-size: 0.875rem;
+            color: var(--text-light);
+        }
+
+        .sidebar-content {
+            flex: 1;
+            padding: 1rem 0;
+        }
+
+        .sidebar-section {
+            margin-bottom: 2rem;
+        }
+
+        .sidebar-section-title {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-light);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            padding: 0 1.5rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            padding: 0.875rem 1.5rem;
+            color: var(--text);
+            text-decoration: none;
+            transition: all 0.2s ease;
+            font-weight: 500;
+            border-radius: 0;
+        }
+
+        .sidebar-link:hover {
+            background: var(--primary-light);
+            color: var(--primary);
+        }
+
+        .sidebar-link .icon {
+            width: 1.25rem;
+            margin-right: 0.875rem;
+            text-align: center;
+        }
+
+        .user-info {
+            padding: 1.5rem;
+            border-top: 1px solid var(--border);
+            font-size: 0.875rem;
+            color: var(--text);
+            
+        }
+
+        .user-info p {
+            margin-bottom: 0.5rem;
+        }
+
+        .logout-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem 1.5rem;
+            margin: 1rem 1.5rem 1.5rem;
+            background: var(--primary);
+            color: white;
+            text-decoration: none;
+            border-radius: 12px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .logout-btn:hover {
+            background: #0056b3;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 113, 227, 0.3);
+        }
+
+        .logout-btn i {
+            margin-right: 0.5rem;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 280px;
+            transition: margin-left 0.3s ease;
+            padding: 2rem;
+            min-height: 100vh;
+        }
+
+        /* Cards */
+        .apple-card {
+            backdrop-filter: blur(15px);
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.06);
+            transition: all 0.3s ease;
+        }
+
+        .apple-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .apple-btn {
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            text-decoration: none;
+            display: block;
+        }
+
+        .apple-btn:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 25px rgba(0, 113, 227, 0.2);
+        }
+
+        /* Streak Visualization */
+        .streak-circle {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.875rem;
+        }
+
+        .active-streak {
+            background: linear-gradient(135deg, var(--primary) 0%, #0056b3 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(0, 113, 227, 0.4);
+        }
+
+        .inactive-streak {
+            background-color: var(--bg);
+            color: var(--text-light);
+            border: 2px solid var(--border);
+        }
+
+        .can-claim {
+            background: linear-gradient(135deg, #34c759 0%, #2fb344 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(52, 199, 89, 0.4);
+            animation: pulse 2s infinite;
+        }
+
+        .can-claim:hover {
+            transform: scale(1.1);
+        }
+
+        .streak-line {
+            width: 16px;
+            height: 2px;
+            background-color: var(--border);
+            margin: 0 4px;
+            border-radius: 1px;
+        }
+
+        .countdown-digit {
+            font-feature-settings: "tnum";
+            font-variant-numeric: tabular-nums;
+            color: var(--text);
+        }
+
+        .quote-animation {
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+
+        .text-primary {
+            color: var(--primary) !important;
+        }
+
+        .text-main {
+            color: var(--text) !important;
+        }
+
+        .text-secondary {
+            color: var(--text-light) !important;
+        }
+
+        .bg-primary-gradient {
+            background: linear-gradient(135deg, var(--primary) 0%, #0056b3 100%) !important;
+        }
+
+        .bg-secondary-gradient {
+            background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%) !important;
+        }
+
+        .countdown-card {
+            background: linear-gradient(135deg, rgba(0, 113, 227, 0.08) 0%, rgba(0, 113, 227, 0.03) 100%);
+            border: 1px solid var(--border);
+            backdrop-filter: blur(15px);
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .mobile-toggle {
+                display: flex !important;
+            }
+            
+            .sidebar {
+                transform: translateX(-100%);
+                width: 280px;
+                max-width: 85vw;
+                box-shadow: 0 0 30px rgba(0,0,0,0.3);
+            }
+            
+            .sidebar.active {
+                transform: translateX(0);
+            }
+            
+            .sidebar-close-btn {
+                display: flex !important;
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 1rem;
+                padding-top: 5rem;
+            }
+
+            .theme-toggle-btn {
+                top: 1rem;
+                right: 4.5rem;
+                width: 44px;
+                height: 44px;
+                border-radius: 50%;
+            }
+
+            .mobile-toggle {
+                width: 44px;
+                height: 44px;
+            }
+
+            /* Mobile Grid Adjustments */
+            .grid {
+                gap: 1rem;
+            }
+
+            .apple-card {
+                padding: 1.25rem !important;
+            }
+
+            /* Quote adjustments */
+            #daily-quote {
+                font-size: 1.25rem !important;
+                line-height: 1.4;
+            }
+
+            #quote-author {
+                font-size: 0.95rem;
+            }
+
+            /* Countdown adjustments */
+            .countdown-digit {
+                font-size: 1.75rem !important;
+            }
+
+            .countdown-card .text-center div:first-child {
+                font-size: 1.75rem !important;
+            }
+
+            /* Streak adjustments */
+            .streak-circle {
+                width: 40px;
+                height: 40px;
+                font-size: 0.75rem;
+            }
+
+            .streak-line {
+                width: 12px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .main-content {
+                padding: 0.75rem;
+                padding-top: 4.5rem;
+            }
+
+            .theme-toggle-btn,
+            .mobile-toggle {
+                width: 40px;
+                height: 40px;
+                font-size: 1rem;
+            }
+
+            .apple-card {
+                padding: 1rem !important;
+            }
+
+            #daily-quote {
+                font-size: 1.1rem !important;
+                line-height: 1.3;
+            }
+
+            .countdown-digit,
+            .countdown-card .text-center div:first-child {
+                font-size: 1.5rem !important;
+            }
+
+            .streak-circle {
+                width: 36px;
+                height: 36px;
+                font-size: 0.7rem;
+            }
+
+            .streak-line {
+                width: 8px;
+            }
+        }
+
+        /* Notification Styles */
+        .notification {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: var(--card-bg);
+            color: var(--text);
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            animation: slideInUp 0.3s ease;
+            z-index: 1002;
+        }
+
+        @keyframes slideInUp {
+            from {
+                transform: translateY(100px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .animate-fade-out {
+            animation: fadeOut 0.3s ease forwards;
+        }
+
+        @keyframes fadeOut {
+            to {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+        }
+    </style>
+</head>
+<body data-theme="light">
+    <!-- Mobile Overlay -->
+    <div class="mobile-overlay" id="mobileOverlay" onclick="closeSidebar()"></div>
+
+    <!-- Mobile Toggle Button -->
+    <button class="mobile-toggle" onclick="toggleSidebar()" aria-label="Menüyü Aç/Kapat">
+        <i class="fas fa-bars"></i>
+    </button>
+
+    <!-- Theme Toggle Button -->
+    <button id="themeToggleBtn" class="theme-toggle-btn" aria-label="Tema Değiştir">
+        <i class="fas fa-moon"></i>
+    </button>
+
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <button class="sidebar-close-btn" onclick="closeSidebar()" aria-label="Menüyü Kapat">
+            <i class="fas fa-times"></i>
+        </button>
+        
+        <div class="sidebar-header">
+            <div class="sidebar-title">Zirve</div>
+            <div class="sidebar-subtitle">Akıllı Eğitim Asistanınız</div>
+        </div>
+
+        <div class="sidebar-content">
+            <div class="sidebar-section">
+                <div class="sidebar-section-title">Menü</div>
+                <a href="/homescreen" class="sidebar-link">
+                    <span class="icon"><i class="fas fa-home"></i></span> Ana Menü
+                </a>
+                <a href="/dashboard" class="sidebar-link">
+                    <span class="icon"><i class="fas fa-comment-dots"></i></span> Chatbot
+                </a>
+                <a href="/quiz/" class="sidebar-link">
+                    <span class="icon"><i class="fas fa-edit"></i></span> Sınav Yap
+                </a>
+                <a href="/notes" class="sidebar-link">
+                    <span class="icon"><i class="fas fa-sticky-note"></i></span> Notlarım
+                </a>
+                <a href="/past-exams" class="sidebar-link">
+                    <span class="icon"><i class="fas fa-chart-bar"></i></span> Önceki Sınavlar
+                </a>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-section-title">Harici Kaynaklar</div>
+                <a href="https://www.eba.gov.tr" class="sidebar-link" target="_blank">
+                    <span class="icon"><i class="fas fa-book"></i></span> EBA
+                </a>
+                <a href="https://www.morpakampus.com" class="sidebar-link" target="_blank">
+                    <span class="icon"><i class="fas fa-graduation-cap"></i></span> Morpa Kampüs
+                </a>
+                <a href="https://www.tongucdershanesi.com" class="sidebar-link" target="_blank">
+                    <span class="icon"><i class="fas fa-school"></i></span> Tonguç Dershanesi
+                </a>
+                <a href="https://www.khanacademy.org" class="sidebar-link" target="_blank">
+                    <span class="icon"><i class="fas fa-globe"></i></span> Khan Academy
+                </a>
+                <a href="https://www.coursera.org" class="sidebar-link" target="_blank">
+                    <span class="icon"><i class="fas fa-laptop-code"></i></span> Coursera
+                </a>
+                <a href="https://www.udemy.com" class="sidebar-link" target="_blank">
+                    <span class="icon"><i class="fas fa-video"></i></span> Udemy
+                </a>
+                <a href="https://www.google.com/search?q=sınav+takvimleri" class="sidebar-link" target="_blank">
+                    <span class="icon"><i class="fas fa-calendar-alt"></i></span> Sınav Takvimleri
+                </a>
+                <a href="https://www.wolframalpha.com" class="sidebar-link" target="_blank">
+                    <span class="icon"><i class="fas fa-square-root-alt"></i></span> Wolfram Alpha
+                </a>
+            </div>
+        </div>
+
+        <div class="user-info">
+            <p>Kullanıcı Adı: <strong><%= user.fullname || user.username || 'Misafir' %></strong></p>
+            <p>Sınıf: <strong><%= user.class || 'Belirtilmedi' %></strong></p>
+            <p>Alan: <strong><%= user.department || 'Belirtilmedi' %></strong></p>
+        </div>
+
+        <a href="/logout" class="logout-btn">
+            <i class="fas fa-sign-out-alt"></i>
+            Çıkış Yap
+        </a>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="animate-fade-in">
+            <!-- Welcome Section -->
+            <div class="mb-8 md:mb-12">
+                <h1 class="text-3xl md:text-4xl font-bold mb-2 text-primary">
+                    Merhaba, Demo Kullanıcı!
+                </h1>
+                <p class="text-lg md:text-xl text-secondary">Zirve'ye hoş geldin! Bugün de hedeflerine bir adım daha yakınsın.</p>
+            </div>
+
+            <!-- Stats Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6 mb-8 md:mb-12">
+                <!-- Streak Card -->
+                <div class="apple-card p-4 md:p-6 col-span-1">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6 gap-2">
+                        <div>
+                            <h2 class="text-lg md:text-xl font-semibold text-main">Haftalık Streak</h2>
+                            <p class="text-sm text-secondary">Hedeflerine sadık kal</p>
+                        </div>
+                        <span class="text-xs md:text-sm font-medium bg-blue-100 text-primary px-3 py-1 rounded-full flex items-center w-fit">
+                            <i class="fas fa-fire mr-1"></i> Devam et!
+                        </span>
+                    </div>
+                    
+                    <div class="flex items-center justify-center space-x-1" id="streak-container">
+                        <!-- Streak circles will be inserted here -->
+                    </div>
+                </div>
+
+                <!-- Countdown Card -->
+                <div class="countdown-card rounded-2xl p-4 md:p-6 flex items-center justify-between">
+                    <div class="flex-1">
+                        <h2 class="text-lg md:text-xl font-semibold text-main mb-3">YKS 2026'ya Kalan</h2>
+                        <div class="flex items-baseline space-x-1 md:space-x-2">
+                            <div class="text-center">
+                                <div class="countdown-digit text-2xl md:text-3xl font-bold">486</div>
+                                <div class="text-xs text-secondary">Gün</div>
+                            </div>
+                            <div class="text-lg md:text-2xl text-secondary">:</div>
+                            <div class="text-center">
+                                <div class="countdown-digit text-2xl md:text-3xl font-bold">15</div>
+                                <div class="text-xs text-secondary">Saat</div>
+                            </div>
+                            <div class="text-lg md:text-2xl text-secondary">:</div>
+                            <div class="text-center">
+                                <div class="countdown-digit text-2xl md:text-3xl font-bold">32</div>
+                                <div class="text-xs text-secondary">Dakika</div>
+                            </div>
+                            <div class="text-lg md:text-2xl text-secondary">:</div>
+                            <div class="text-center">
+                                <div class="countdown-digit text-2xl md:text-3xl font-bold">18</div>
+                                <div class="text-xs text-secondary">Saniye</div>
+                            </div>
+                        </div>
+                    </div>
+                    <i class="fas fa-graduation-cap text-3xl md:text-5xl text-primary opacity-20"></i>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 mb-8 md:mb-12">
+                <a href="/notes" class="apple-btn rounded-2xl p-4 md:p-6 bg-primary-gradient text-white flex items-center space-x-3 md:space-x-4">
+                    <div class="w-10 h-10 md:w-12 md:h-12 rounded-xl bg-white/20 flex items-center justify-center flex-shrink-0">
+                        <i class="fas fa-sticky-note text-lg md:text-2xl"></i>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <h3 class="text-lg md:text-xl font-semibold">Notlarım</h3>
+                        <p class="text-sm opacity-80">Kişisel notlarını görüntüle ve düzenle</p>
+                    </div>
+                    <i class="fas fa-chevron-right opacity-70 flex-shrink-0"></i>
+                </a>
+                
+                <a href="/quiz" class="apple-btn rounded-2xl p-4 md:p-6 bg-secondary-gradient text-white flex items-center space-x-3 md:space-x-4">
+                    <div class="w-10 h-10 md:w-12 md:h-12 rounded-xl bg-white/20 flex items-center justify-center flex-shrink-0">
+                        <i class="fas fa-pencil-alt text-lg md:text-2xl"></i>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <h3 class="text-lg md:text-xl font-semibold">Sınav Oluştur</h3>
+                        <p class="text-sm opacity-80">Yeni bir sınav oluşturarak kendini test et</p>
+                    </div>
+                    <i class="fas fa-chevron-right opacity-70 flex-shrink-0"></i>
+                </a>
+            </div>
+
+            <!-- Daily Inspiration Quote -->
+            <div class="text-center py-6 md:py-8">
+                <div class="quote-animation">
+                    <i class="fas fa-quote-left text-3xl md:text-4xl text-primary opacity-30 mb-4 md:mb-6"></i>
+                </div>
+                <p class="text-xl md:text-2xl lg:text-3xl font-medium text-main mb-4 md:mb-6 leading-relaxed px-4" id="daily-quote">
+                    <!-- Quote will be inserted here -->
+                </p>
+                <p class="text-base md:text-lg font-semibold text-primary quote-author-animation" id="quote-author">
+                    <!-- Author will be inserted here -->
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Famous Turkish education quotes
+        const educationQuotes = [
+            {
+                quote: "Hayatta en hakiki mürşit ilimdir, fendir.",
+                author: "Mustafa Kemal Atatürk"
+            },
+            {
+                quote: "Türk milletinin bütün evlatları yalnız Türkçe ile düşünüp öğreneceklerdir.",
+                author: "Mustafa Kemal Atatürk"
+            },
+            {
+                quote: "Okuma yazma bilmeyen bir milletin çağdaşlaşması mümkün değildir.",
+                author: "Mustafa Kemal Atatürk"
+            },
+            {
+                quote: "Bilim ve teknik ne kadar ilerlemişse, bir milletin teknik ve ekonomik gelişmesi o kadar çabuk ve güçlü olur.",
+                author: "Mustafa Kemal Atatürk"
+            },
+            {
+                quote: "İlim öğrenmek her müslümanın farzidir.",
+                author: "Mehmet Akif Ersoy"
+            },
+            {
+                quote: "Bilgisiz kalmak utanılacak şey değil, öğrenmeye yeltenmemek utanılacak şeydir.",
+                author: "Yunus Emre"
+            },
+            {
+                quote: "Eğitim değişime açıktır, gelişime açıktır.",
+                author: "İsmet İnönü"
+            },
+            {
+                quote: "Bir millet ancak eğitim yoluyla yükselir.",
+                author: "Tevfik İleri"
+            },
+            {
+                quote: "En büyük savaş cehaleti yenmek savaşıdır.",
+                author: "Mustafa Kemal Atatürk"
+            },
+            {
+                quote: "Gençler! Siz Türkiye Cumhuriyeti'nin temelisiniz.",
+                author: "Mustafa Kemal Atatürk"
+            }
+        ];
+
+        // Global variables
+        let currentStreak = 3;
+        let streakClaimedToday = false;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initializeTheme();
+            initializeQuote();
+            initializeStreak();
+            initializeSidebar();
+            updateCountdown();
+        });
+
+        // Theme Management
+        function initializeTheme() {
+            const themeToggleBtn = document.getElementById('themeToggleBtn');
+            const body = document.body;
+
+            if (!themeToggleBtn) {
+                console.error('Tema değiştirme butonu bulunamadı!');
+                return;
+            }
+
+            // Check localStorage for theme preference on page load
+            const currentTheme = localStorage.getItem('theme') || 'light';
+            body.setAttribute('data-theme', currentTheme);
+            
+            updateThemeIcon(currentTheme);
+
+            // Theme toggle button click handler
+            themeToggleBtn.addEventListener('click', () => {
+                const currentTheme = body.getAttribute('data-theme');
+                const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+                
+                body.setAttribute('data-theme', newTheme);
+                localStorage.setItem('theme', newTheme);
+                updateThemeIcon(newTheme);
+            });
+        }
+
+        function updateThemeIcon(theme) {
+            const themeToggleBtn = document.getElementById('themeToggleBtn');
+            if (themeToggleBtn) {
+                themeToggleBtn.innerHTML = theme === 'dark' 
+                    ? '<i class="fas fa-sun"></i>' 
+                    : '<i class="fas fa-moon"></i>';
+            }
+        }
+
+        // Sidebar Management
+        function initializeSidebar() {
+            // Close sidebar when clicking outside on mobile
+            document.addEventListener('click', (e) => {
+                const sidebar = document.getElementById('sidebar');
+                const mobileToggle = document.querySelector('.mobile-toggle');
+                const isClickInsideSidebar = sidebar.contains(e.target);
+                const isClickOnToggle = mobileToggle && mobileToggle.contains(e.target);
+                
+                if (!isClickInsideSidebar && !isClickOnToggle && sidebar.classList.contains('active')) {
+                    closeSidebar();
+                }
+            });
+
+            // Close sidebar on ESC key
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    closeSidebar();
+                }
+            });
+
+            // Handle window resize
+            window.addEventListener('resize', () => {
+                if (window.innerWidth >= 769) {
+                    closeSidebar();
+                }
+            });
+        }
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('mobileOverlay');
+            
+            if (sidebar && overlay) {
+                const isActive = sidebar.classList.contains('active');
+                
+                if (isActive) {
+                    closeSidebar();
+                } else {
+                    openSidebar();
+                }
+            }
+        }
+
+        function openSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('mobileOverlay');
+            
+            if (sidebar && overlay) {
+                sidebar.classList.add('active');
+                overlay.classList.add('active');
+                document.body.style.overflow = 'hidden';
+            }
+        }
+
+        function closeSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('mobileOverlay');
+            
+            if (sidebar && overlay) {
+                sidebar.classList.remove('active');
+                overlay.classList.remove('active');
+                document.body.style.overflow = '';
+            }
+        }
+
+        // Quote Management
+        function initializeQuote() {
+            const randomQuote = educationQuotes[Math.floor(Math.random() * educationQuotes.length)];
+            const quoteElement = document.getElementById('daily-quote');
+            const authorElement = document.getElementById('quote-author');
+            
+            if (quoteElement && authorElement) {
+                quoteElement.textContent = `"${randomQuote.quote}"`;
+                authorElement.textContent = `— ${randomQuote.author}`;
+            }
+        }
+
+        // Streak Management
+        function initializeStreak() {
+            const streakContainer = document.getElementById('streak-container');
+            if (!streakContainer) return;
+
+            streakContainer.innerHTML = '';
+
+            for (let i = 1; i <= 7; i++) {
+                const isActive = i <= currentStreak;
+                const isClickable = !streakClaimedToday && i === currentStreak + 1;
+
+                if (i > 1) {
+                    streakContainer.appendChild(createLine());
+                }
+
+                streakContainer.appendChild(createCircle(i, isActive, isClickable));
+            }
+        }
+
+        function createCircle(day, isActive, isClickable) {
+            const circle = document.createElement('div');
+            circle.classList.add('streak-circle');
+            
+            // Add day number
+            const dayNumber = document.createElement('span');
+            dayNumber.textContent = day;
+            circle.appendChild(dayNumber);
+            
+            // Add checkmark icon for completed days
+            if (isActive) {
+                const checkmark = document.createElement('i');
+                checkmark.classList.add('fas', 'fa-check', 'ml-1', 'text-xs');
+                circle.appendChild(checkmark);
+                circle.classList.add('active-streak');
+            } else {
+                circle.classList.add('inactive-streak');
+            }
+
+            if (isClickable) {
+                circle.classList.add('can-claim');
+                circle.addEventListener('click', updateStreak);
+                circle.style.cursor = 'pointer';
+                
+                // Replace content with plus icon for claimable day
+                circle.innerHTML = '<i class="fas fa-plus"></i>';
+            }
+            
+            return circle;
+        }
+
+        function createLine() {
+            const line = document.createElement('div');
+            line.classList.add('streak-line');
+            return line;
+        }
+
+        async function updateStreak() {
+            try {
+                // Simulate API call
+                await new Promise(resolve => setTimeout(resolve, 500));
+                
+                currentStreak++;
+                streakClaimedToday = true;
+                
+                showNotification('Tebrikler! Streak güncellendi! 🔥', 'success');
+                initializeStreak();
+                
+            } catch (error) {
+                console.error('Streak güncelleme hatası:', error);
+                showNotification('Bir hata oluştu, lütfen tekrar deneyin.', 'error');
+            }
+        }
+
+        // Countdown Management
+        function updateCountdown() {
+            const targetDate = new Date('2026-06-13T09:00:00');
+            
+            function update() {
+                const now = new Date();
+                const difference = targetDate - now;
+                
+                if (difference > 0) {
+                    const days = Math.floor(difference / (1000 * 60 * 60 * 24));
+                    const hours = Math.floor((difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                    const minutes = Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60));
+                    const seconds = Math.floor((difference % (1000 * 60)) / 1000);
+                    
+                    updateCountdownDisplay(days, hours, minutes, seconds);
+                }
+            }
+            
+            update();
+            setInterval(update, 1000);
+        }
+
+        function updateCountdownDisplay(days, hours,minutes, seconds) {
+            const digits = document.querySelectorAll('.countdown-digit');
+            if (digits.length >= 4) {
+                digits[0].textContent = days;
+                digits[1].textContent = hours.toString().padStart(2, '0');
+                digits[2].textContent = minutes.toString().padStart(2, '0');
+                digits[3].textContent = seconds.toString().padStart(2, '0');
+            }
+        }
+
+        // Notification System
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = 'notification';
+            
+            const icon = type === 'success' ? 'fa-check-circle' : 
+                        type === 'error' ? 'fa-exclamation-circle' : 
+                        'fa-info-circle';
+            
+            const iconColor = type === 'success' ? 'text-green-500' : 
+                             type === 'error' ? 'text-red-500' : 
+                             'text-blue-500';
+            
+            notification.innerHTML = `
+                <i class="fas ${icon} ${iconColor} mr-2"></i>
+                <span>${message}</span>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.classList.add('animate-fade-out');
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.parentNode.removeChild(notification);
+                    }
+                }, 300);
+            }, 3000);
+        }
+
+        // Accessibility improvements
+        document.addEventListener('keydown', (e) => {
+            // Focus management for streak circles
+            if (e.target.classList.contains('streak-circle') && (e.key === 'Enter' || e.key === ' ')) {
+                e.preventDefault();
+                e.target.click();
+            }
+        });
+
+        // Add focus styles for better accessibility
+        const style = document.createElement('style');
+        style.textContent = `
+            .streak-circle:focus,
+            .apple-btn:focus,
+            .sidebar-link:focus,
+            .theme-toggle-btn:focus,
+            .mobile-toggle:focus {
+                outline: 2px solid var(--primary);
+                outline-offset: 2px;
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>

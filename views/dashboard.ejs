@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - ExaminAI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'apple-light': '#f5f5f7',
+                        'apple-dark': '#1d1d1f',
+                        'apple-blue': '#0071e3',
+                        'apple-gray': '#86868b',
+                        'apple-green': '#34c759',
+                        'apple-red': '#ff3b30',
+                        'apple-purple': '#af52de',
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.3s ease-out',
+                        'fade-in-up': 'fadeInUp 0.4s ease-out',
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=SF+Pro+Display:wght@300;400;500;600;700&display=swap');
+        
+        :root {
+            --primary: #0071e3;
+            --primary-light: rgba(0, 113, 227, 0.1);
+            --text: #1d1d1f;
+            --text-light: #86868b;
+            --bg: #f5f5f7;
+            --card-bg: rgba(255, 255, 255, 0.8);
+            --border: rgba(134, 134, 139, 0.2);
+            --grid-color: rgba(0, 0, 0, 0.1);
+            /* Night mode variables */
+            --night-bg: #1a1a1a;
+            --night-card-bg: rgba(35, 35, 35, 0.9);
+            --night-text: #e6e6e6;
+            --night-text-light: #999999;
+            --night-border: rgba(255, 255, 255, 0.15);
+            --night-grid-color: rgba(255, 255, 255, 0.07);
+        }
+
+        .night-mode {
+            --bg: var(--night-bg);
+            --card-bg: var(--night-card-bg);
+            --text: var(--night-text);
+            --text-light: var(--night-text-light);
+            --border: var(--night-border);
+            --grid-color: var(--night-grid-color);
+        }
+
+        body {
+            font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg);
+            background-image: 
+                radial-gradient(circle at 1px 1px, var(--grid-color) 1px, transparent 0);
+            background-size: 20px 20px;
+            color: var(--text);
+            transition: background 0.3s ease, color 0.3s ease;
+            min-height: 100vh;
+        }
+
+        /* Mobile Overlay */
+        .mobile-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .mobile-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* Mobile Toggle Button */
+        .mobile-toggle {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1001;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            color: var(--text);
+            border-radius: 50%;
+            width: 45px;
+            height: 45px;
+            font-size: 1.1rem;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .mobile-toggle:hover {
+            transform: scale(1.1);
+        }
+
+        /* Theme Toggle Button */
+        .theme-toggle-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1001;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            color: var(--text);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .theme-toggle-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 3px 12px rgba(0,0,0,0.15);
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 280px;
+            height: 100vh;
+            background: var(--card-bg);
+            border-right: 1px solid var(--border);
+            backdrop-filter: blur(20px);
+            z-index: 1000;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        .sidebar-close-btn {
+            display: none;
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: none;
+            border: none;
+            color: var(--text);
+            font-size: 1.5rem;
+            cursor: pointer;
+            z-index: 1001;
+        }
+
+        .sidebar-header {
+            padding: 2rem 1.5rem 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .sidebar-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .sidebar-subtitle {
+            font-size: 0.875rem;
+            color: var(--text-light);
+        }
+
+        .sidebar-content {
+            flex: 1;
+            padding: 1rem 0;
+        }
+
+        .sidebar-section {
+            margin-bottom: 2rem;
+        }
+
+        .sidebar-section-title {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-light);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 0 1.5rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem 1.5rem;
+            color: var(--text);
+            text-decoration: none;
+            transition: all 0.2s ease;
+            font-weight: 500;
+        }
+
+        .sidebar-link:hover {
+            background: var(--primary-light);
+            color: var(--primary);
+        }
+
+        .sidebar-link .icon {
+            width: 1.25rem;
+            margin-right: 0.75rem;
+            text-align: center;
+        }
+
+        .user-info {
+            padding: 1.5rem;
+            border-top: 1px solid var(--border);
+            font-size: 0.875rem;
+            color: var(--text);
+        }
+
+        .user-info p {
+            margin-bottom: 0.5rem;
+        }
+
+        .logout-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem 1.5rem;
+            margin: 0 1.5rem 1.5rem;
+            background: var(--primary);
+            color: white;
+            text-decoration: none;
+            border-radius: 0.75rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .logout-btn:hover {
+            background: #0062c4;
+            transform: translateY(-1px);
+        }
+
+        .logout-btn i {
+            margin-right: 0.5rem;
+        }
+
+        .apple-card {
+            backdrop-filter: blur(10px);
+            background: var(--card-bg);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--border);
+            transition: all 0.3s ease;
+        }
+
+        .apple-btn {
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        .apple-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 113, 227, 0.2);
+        }
+
+        .chat-bubble {
+            max-width: 80%;
+            padding: 1rem 1.25rem;
+            border-radius: 1.25rem;
+            line-height: 1.5;
+            position: relative;
+            margin-bottom: 1rem;
+            animation: fade-in 0.3s ease-out;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+
+        .user-bubble {
+            background: linear-gradient(135deg, var(--primary) 0%, #0062c4 100%);
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 0.25rem;
+        }
+
+        .ai-bubble {
+            background: var(--card-bg);
+            color: var(--text);
+            align-self: flex-start;
+            border-bottom-left-radius: 0.25rem;
+            border: 1px solid var(--border);
+        }
+
+        .loading-bubble::after {
+            content: "...";
+            animation: dot-pulse 1.5s infinite;
+        }
+
+        @keyframes dot-pulse {
+            0%, 20% { content: "."; }
+            40% { content: ".."; }
+            60%, 100% { content: "..."; }
+        }
+
+        @keyframes fade-in {
+            0% { opacity: 0; transform: translateY(10px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        .image-preview {
+            max-height: 200px;
+            max-width: 100%;
+            border-radius: 0.75rem;
+            border: 1px solid var(--border);
+        }
+
+        .chat-input {
+            backdrop-filter: blur(10px);
+            background: var(--card-bg);
+            border-top: 1px solid var(--border);
+        }
+
+        .main-content {
+            margin-left: 280px;
+            transition: margin-left 0.3s ease;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .mobile-toggle {
+                display: flex !important;
+            }
+            
+            .sidebar {
+                transform: translateX(-100%);
+                width: 300px;
+                max-width: 85vw;
+                box-shadow: 0 0 20px rgba(0,0,0,0.3);
+            }
+            
+            .sidebar.active {
+                transform: translateX(0);
+            }
+            
+            .sidebar-close-btn {
+                display: block;
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+
+            .theme-toggle-btn {
+                top: 15px;
+                right: 15px;
+                width: 45px;
+                height: 45px;
+                font-size: 1.1rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .mobile-toggle {
+                width: 40px;
+                height: 40px;
+                font-size: 1rem;
+                top: 15px;
+                left: 15px;
+            }
+            
+            .theme-toggle-btn {
+                top: 10px;
+                right: 10px;
+                width: 40px;
+                height: 40px;
+                font-size: 1rem;
+            }
+        }
+
+        /* Text colors for theme compatibility */
+        .text-main { color: var(--text) !important; }
+        .text-secondary { color: var(--text-light) !important; }
+        .text-primary { color: var(--primary) !important; }
+
+        /* Chat input styles */
+        .chat-input input {
+            background: var(--card-bg);
+            color: var(--text);
+            border-color: var(--border);
+        }
+
+        .chat-input input:focus {
+            border-color: var(--primary);
+        }
+
+        .chat-input button {
+            background: var(--card-bg);
+            color: var(--text);
+            border-color: var(--border);
+        }
+
+        .chat-input button:hover {
+            background: var(--primary-light);
+        }
+    </style>
+</head>
+<body class="text-apple-dark">
+    <!-- Mobile Overlay -->
+    <div class="mobile-overlay" id="mobileOverlay" onclick="toggleSidebar()"></div>
+
+    <!-- Mobile Toggle Button -->
+    <button class="mobile-toggle" onclick="toggleSidebar()" aria-label="Menüyü Aç/Kapat">
+        <i class="fas fa-bars"></i>
+    </button>
+
+    <!-- Theme Toggle Button -->
+    <button id="themeToggleBtn" class="theme-toggle-btn">
+        <i class="fas fa-moon"></i>
+    </button>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <button class="sidebar-close-btn" onclick="toggleSidebar()">
+            <i class="fas fa-times"></i>
+        </button>
+        <div class="sidebar-header">
+            <div class="sidebar-title">Zirve</div>
+            <div class="sidebar-subtitle">Akıllı Eğitim Asistanınız</div>
+        </div>
+
+        <div class="sidebar-content">
+            <div class="sidebar-section">
+                <div class="sidebar-section-title">Menü</div>
+                <a href="/homescreen" class="sidebar-link">
+                    <span class="icon"><i class="fas fa-home"></i></span> Ana Menü
+                </a>
+                <a href="/dashboard" class="sidebar-link">
+                    <span class="icon"><i class="fas fa-comment-dots"></i></span> Chatbot
+                </a>
+                <a href="/quiz/" class="sidebar-link">
+                    <span class="icon"><i class="fas fa-edit"></i></span> Sınav Yap
+                </a>
+                <a href="/notes" class="sidebar-link">
+                    <span class="icon"><i class="fas fa-sticky-note"></i></span> Notlarım
+                </a>
+                <a href="/past-exams" class="sidebar-link">
+                    <span class="icon"><i class="fas fa-chart-bar"></i></span> Önceki Sınavlar
+                </a>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-section-title">Harici Kaynaklar</div>
+                <a href="https://www.eba.gov.tr" class="sidebar-link" target="_blank">
+                    <span class="icon"><i class="fas fa-book"></i></span> EBA
+                </a>
+                <a href="https://www.morpakampus.com" class="sidebar-link" target="_blank">
+                    <span class="icon"><i class="fas fa-graduation-cap"></i></span> Morpa Kampüs
+                </a>
+                <a href="https://www.tongucdershanesi.com" class="sidebar-link" target="_blank">
+                    <span class="icon"><i class="fas fa-school"></i></span> Tonguç Dershanesi
+                </a>
+                <a href="https://www.khanacademy.org" class="sidebar-link" target="_blank">
+                    <span class="icon"><i class="fas fa-globe"></i></span> Khan Academy
+                </a>
+                <a href="https://www.coursera.org" class="sidebar-link" target="_blank">
+                    <span class="icon"><i class="fas fa-laptop-code"></i></span> Coursera
+                </a>
+                <a href="https://www.udemy.com" class="sidebar-link" target="_blank">
+                    <span class="icon"><i class="fas fa-video"></i></span> Udemy
+                </a>
+                <a href="https://www.google.com/search?q=sınav+takvimleri" class="sidebar-link" target="_blank">
+                    <span class="icon"><i class="fas fa-calendar-alt"></i></span> Sınav Takvimleri
+                </a>
+                <a href="https://www.wolframalpha.com" class="sidebar-link" target="_blank">
+                    <span class="icon"><i class="fas fa-square-root-alt"></i></span> Wolfram Alpha
+                </a>
+            </div>
+        </div>
+
+        <div class="user-info">
+            <p>Hoş Geldin <strong><%= user.fullname || user.username || 'Misafir' %></strong></p>
+            <p>Sınıf <strong><%= user.class || 'Belirtilmedi' %></strong></p>
+            <p>Alan <strong><%= user.department || 'Belirtilmedi' %></strong></p>
+        </div>
+
+        <a href="/logout" class="logout-btn">
+            <i class="fas fa-sign-out-alt"></i>
+            Çıkış Yap
+        </a>
+    </div>
+    
+    <div class="main-content">
+        <div class="flex flex-col h-screen">
+            <!-- Chat Header -->
+            <div class="p-4 border-b apple-card">
+                <h2 class="text-xl font-semibold flex items-center text-main">
+                    <span class="bg-gradient-to-r from-blue-600 to-blue-800 bg-clip-text text-transparent">Zirve</span>
+                    <span class="ml-2 text-xs px-2 py-1 rounded-full font-medium" style="background: var(--primary-light); color: var(--primary);">AI Asistan</span>
+                </h2>
+            </div>
+            
+            <!-- Chat Messages -->
+            <div 
+                id="chatMessages" 
+                class="flex-1 overflow-y-auto p-4 space-y-4"
+            >
+                <div class="ai-bubble chat-bubble animate-fade-in">
+                    Merhaba <strong><%= user.fullname || user.username %></strong>! Sana nasıl yardımcı olabilirim?<br>
+                    Bugün hangi konuda çalışmak istersin?
+                </div>
+            </div>
+            
+            <!-- Chat Input -->
+            <div class="p-4 chat-input">
+                <form id="chatForm" class="space-y-2">
+                    <div id="imagePreviewContainer" class="flex justify-center" style="display: none;">
+                        <div class="relative">
+                            <img id="imagePreview" src="#" alt="Görsel Önizleme" class="image-preview">
+                            <button 
+                                type="button" 
+                                id="removeImageButton" 
+                                class="absolute -top-2 -right-2 w-6 h-6 bg-red-500 text-white rounded-full flex items-center justify-center shadow-sm hover:bg-red-600 transition-colors"
+                            >
+                                &times;
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center space-x-2">
+                        <input type="file" id="imageUpload" accept="image/*" class="hidden">
+                        <button 
+                            type="button" 
+                            id="uploadButton" 
+                            class="w-10 h-10 flex items-center justify-center rounded-full transition-colors"
+                            style="background: var(--card-bg); color: var(--text-light); border: 1px solid var(--border);"
+                        >
+                            <i class="fas fa-image"></i>
+                        </button>
+                        
+                        <input 
+                            type="text" 
+                            id="chatInput" 
+                            placeholder="Mesajınızı yazın..." 
+                            autocomplete="off"
+                            class="flex-1 px-4 py-2 rounded-full border focus:ring-2 focus:ring-blue-100 outline-none transition"
+                            style="background: var(--card-bg); color: var(--text); border-color: var(--border);"
+                        >
+                        
+                        <button 
+                            type="submit" 
+                            id="sendButton"
+                            class="w-10 h-10 md:w-auto md:px-4 flex items-center justify-center rounded-full bg-gradient-to-r from-blue-600 to-blue-700 text-white hover:from-blue-700 hover:to-blue-800 transition disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                            <i class="fas fa-paper-plane"></i>
+                            <span class="hidden md:inline ml-1">Gönder</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Mobile Sidebar JavaScript
+        function toggleSidebar() {
+            const sidebar = document.querySelector('.sidebar');
+            const overlay = document.getElementById('mobileOverlay');
+            
+            if (sidebar && overlay) {
+                sidebar.classList.toggle('active');
+                overlay.classList.toggle('active');
+                document.body.style.overflow = sidebar.classList.contains('active') ? 'hidden' : '';
+            } else {
+                console.error('Sidebar veya overlay bulunamadı!');
+            }
+        }
+
+        // Pencere boyutu değiştiğinde sidebar'ı kapat
+        window.addEventListener('resize', function() {
+            if (window.innerWidth >= 769) {
+                const sidebar = document.querySelector('.sidebar');
+                const overlay = document.getElementById('mobileOverlay');
+                if (sidebar && overlay) {
+                    sidebar.classList.remove('active');
+                    overlay.classList.remove('active');
+                    document.body.style.overflow = '';
+                }
+            }
+        });
+
+        // ESC tuşu ile sidebar'ı kapat
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                const sidebar = document.querySelector('.sidebar');
+                const overlay = document.getElementById('mobileOverlay');
+                if (sidebar && overlay && sidebar.classList.contains('active')) {
+                    sidebar.classList.remove('active');
+                    overlay.classList.remove('active');
+                    document.body.style.overflow = '';
+                }
+            }
+        });
+
+        const chatForm = document.getElementById('chatForm');
+        const chatInput = document.getElementById('chatInput');
+        const chatMessages = document.getElementById('chatMessages');
+        const imageUpload = document.getElementById('imageUpload');
+        const uploadButton = document.getElementById('uploadButton');
+        const imagePreviewContainer = document.getElementById('imagePreviewContainer');
+        const imagePreview = document.getElementById('imagePreview');
+        const removeImageButton = document.getElementById('removeImageButton');
+        const sendButton = document.getElementById('sendButton');
+        let uploadedImageBase64 = null;
+        let isProcessing = false;
+
+        // Mesaj ekleme yardımcı fonksiyonu
+        function addMessage(text, isUser = false) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = isUser ? 'user-bubble chat-bubble' : 'ai-bubble chat-bubble';
+            
+            try {
+                if (typeof marked !== 'undefined') {
+                    // Marked.js versiyonuna göre uyumlu çağrı
+                    if (typeof marked.parse === 'function') {
+                        messageDiv.innerHTML = marked.parse(text);
+                    } else if (typeof marked === 'function') {
+                        messageDiv.innerHTML = marked(text);
+                    } else {
+                        messageDiv.textContent = text;
+                    }
+                } else {
+                    messageDiv.textContent = text;
+                }
+            } catch (e) {
+                console.error("Marked.js ile Markdown dönüştürme hatası:", e);
+                messageDiv.textContent = text;
+            }
+            
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            return messageDiv;
+        }
+
+        // Form elementlerinin varlığını kontrol et
+        function checkElements() {
+            const elements = [chatForm, chatInput, chatMessages, imageUpload, uploadButton, imagePreviewContainer, imagePreview, removeImageButton, sendButton];
+            const missingElements = elements.filter(el => !el);
+            if (missingElements.length > 0) {
+                console.error('Eksik elementler tespit edildi:', missingElements);
+                return false;
+            }
+            return true;
+        }
+
+        // Buton durumlarını güncelle
+        function updateButtonStates(disabled = false) {
+            sendButton.disabled = disabled;
+            uploadButton.disabled = disabled;
+        }
+
+        // Yükle butonuna tıklama olayı
+        uploadButton.addEventListener('click', () => {
+            if (!isProcessing) {
+                imageUpload.click();
+            }
+        });
+
+        // Görsel seçildiğinde
+        imageUpload.addEventListener('change', (event) => {
+            const file = event.target.files[0];
+            if (file) {
+                // Dosya boyutu kontrolü (5MB limit)
+                if (file.size > 5 * 1024 * 1024) {
+                    alert('Dosya boyutu çok büyük. Maksimum 5MB olmalıdır.');
+                    imageUpload.value = '';
+                    return;
+                }
+
+                // Dosya tipi kontrolü
+                if (!file.type.startsWith('image/')) {
+                    alert('Lütfen geçerli bir görsel dosyası seçin.');
+                    imageUpload.value = '';
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    try {
+                        imagePreview.src = e.target.result;
+                        imagePreviewContainer.style.display = 'flex';
+                        uploadedImageBase64 = e.target.result.split(',')[1];
+                    } catch (error) {
+                        console.error('Görsel yükleme hatası:', error);
+                        alert('Görsel yüklenirken bir hata oluştu.');
+                    }
+                };
+                reader.onerror = () => {
+                    console.error('Dosya okuma hatası');
+                    alert('Dosya okunamadı.');
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // Görseli kaldır butonu
+        removeImageButton.addEventListener('click', () => {
+            imagePreviewContainer.style.display = 'none';
+            imageUpload.value = '';
+            uploadedImageBase64 = null;
+        });
+
+        // Mesaj gönderme fonksiyonu
+        chatForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            if (isProcessing) {
+                return;
+            }
+
+            const userMessage = chatInput.value.trim();
+            if (!userMessage && !uploadedImageBase64) {
+                return;
+            }
+
+            isProcessing = true;
+            updateButtonStates(true);
+
+            // Kullanıcı mesajını ekle
+            if (userMessage) {
+                addMessage(userMessage, true);
+            }
+            
+            // Görsel ekle
+            if (uploadedImageBase64) {
+                const imgContainer = document.createElement('div');
+                imgContainer.className = 'user-bubble chat-bubble p-0 overflow-hidden';
+                const img = document.createElement('img');
+                img.src = imagePreview.src;
+                img.className = 'w-full h-auto max-h-80 object-contain';
+                imgContainer.appendChild(img);
+                chatMessages.appendChild(imgContainer);
+            }
+
+            // Input'u temizle
+            const currentImage = uploadedImageBase64;
+            chatInput.value = '';
+            imagePreviewContainer.style.display = 'none';
+            imageUpload.value = '';
+            uploadedImageBase64 = null;
+            
+            // Yükleniyor mesajı
+            const loadingMessage = document.createElement('div');
+            loadingMessage.className = 'ai-bubble chat-bubble loading-bubble';
+            loadingMessage.textContent = 'Yazıyor';
+            chatMessages.appendChild(loadingMessage);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+
+            try {
+                const requestBody = {
+                    message: userMessage,
+                    ...(currentImage && { image: currentImage })
+                };
+
+                const response = await fetch('/ask-chatbot', {
+                    method: 'POST',
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify(requestBody),
+                });
+
+                // Yükleniyor mesajını kaldır
+                if (chatMessages.contains(loadingMessage)) {
+                    chatMessages.removeChild(loadingMessage);
+                }
+
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.reply) {
+                        addMessage(data.reply, false);
+                    } else {
+                        throw new Error('Boş yanıt alındı');
+                    }
+                } else {
+                    const errorData = await response.json().catch(() => ({}));
+                    throw new Error(errorData.error || `HTTP ${response.status}: ${response.statusText}`);
+                }
+            } catch (error) {
+                console.error('İstek hatası:', error);
+                
+                // Hata mesajını göster
+                const errorDiv = document.createElement('div');
+                errorDiv.className = 'ai-bubble chat-bubble';
+                errorDiv.style.background = 'rgba(255, 59, 48, 0.1)';
+                errorDiv.style.color = '#ff3b30';
+                errorDiv.style.borderColor = 'rgba(255, 59, 48, 0.2)';
+                
+                let errorMessage = 'Bir hata oluştu. Lütfen tekrar deneyin.';
+                if (error.message.includes('Failed to fetch')) {
+                    errorMessage = 'Bağlantı hatası. Lütfen internet bağlantınızı kontrol edin.';
+                } else if (error.message) {
+                    errorMessage = error.message;
+                }
+                
+                errorDiv.innerHTML = `<i class="fas fa-exclamation-circle mr-1"></i> ${errorMessage}`;
+                chatMessages.appendChild(errorDiv);
+            } finally {
+                isProcessing = false;
+                updateButtonStates(false);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+        });
+
+        // Enter tuşu ile gönder
+        chatInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey && !isProcessing) {
+                e.preventDefault();
+                chatForm.dispatchEvent(new Event('submit'));
+            }
+        });
+
+        // Sayfa yüklendiğinde kontroller
+        document.addEventListener('DOMContentLoaded', () => {
+            // Theme toggle functionality
+            const themeToggleBtn = document.getElementById('themeToggleBtn');
+            const body = document.body;
+
+            if (themeToggleBtn) {
+                // Sayfa yüklendiğinde localStorage'dan tema tercihini kontrol et
+                const currentTheme = localStorage.getItem('theme');
+                if (currentTheme === 'dark') {
+                    body.classList.add('night-mode');
+                    themeToggleBtn.innerHTML = '<i class="fas fa-sun"></i>';
+                } else {
+                    body.classList.remove('night-mode');
+                    themeToggleBtn.innerHTML = '<i class="fas fa-moon"></i>';
+                }
+
+                // Butona tıklandığında temayı değiştir
+                themeToggleBtn.addEventListener('click', () => {
+                    body.classList.toggle('night-mode');
+                    localStorage.setItem('theme', body.classList.contains('night-mode') ? 'dark' : 'light');
+                    themeToggleBtn.innerHTML = body.classList.contains('night-mode') ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>';
+                });
+            }
+
+            if (!checkElements()) {
+                console.error('Gerekli elementler bulunamadı!');
+                return;
+            }
+            
+            // En aşağı kaydır
+            setTimeout(() => {
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }, 100);
+        });
+
+        // Hata yakalama
+        window.addEventListener('error', (event) => {
+            console.error('JavaScript hatası:', event.error);
+        });
+
+        // Promise hataları için
+        window.addEventListener('unhandledrejection', (event) => {
+            console.error('Promise hatası:', event.reason);
+        });
+    </script>
+</body>
+</html>

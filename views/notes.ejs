@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notlarım - Zirve</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'apple-light': '#f5f5f7',
+                        'apple-dark': '#1d1d1f',
+                        'apple-blue': '#0071e3',
+                        'apple-gray': '#86868b',
+                        'apple-green': '#34c759',
+                        'apple-red': '#ff3b30',
+                        'apple-purple': '#af52de',
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.3s ease-out',
+                        'fade-in-up': 'fadeInUp 0.4s ease-out',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=SF+Pro+Display:wght@300;400;500;600;700&display=swap');
+        
+        :root {
+            --primary: #0071e3;
+            --primary-light: rgba(0, 113, 227, 0.1);
+            --text: #1d1d1f;
+            --text-light: #86868b;
+            --bg: #f5f5f7;
+            --card-bg: rgba(255, 255, 255, 0.8);
+            --border: rgba(134, 134, 139, 0.2);
+            --grid-color: rgba(0, 0, 0, 0.1);
+            /* Night mode variables */
+            --night-bg: #1a1a1a;
+            --night-card-bg: rgba(35, 35, 35, 0.9);
+            --night-text: #e6e6e6;
+            --night-text-light: #999999;
+            --night-border: rgba(255, 255, 255, 0.15);
+            --night-grid-color: rgba(255, 255, 255, 0.07);
+        }
+
+        .night-mode {
+            --bg: var(--night-bg);
+            --card-bg: var(--night-card-bg);
+            --text: var(--night-text);
+            --text-light: var(--night-text-light);
+            --border: var(--night-border);
+            --grid-color: var(--night-grid-color);
+        }
+
+        body {
+            font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg);
+            background-image: 
+                radial-gradient(circle at 1px 1px, var(--grid-color) 1px, transparent 0);
+            background-size: 20px 20px;
+            color: var(--text);
+            transition: background 0.3s ease, color 0.3s ease;
+            min-height: 100vh;
+        }
+
+        /* Mobile Overlay */
+        .mobile-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .mobile-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* Mobile Toggle Button */
+        .mobile-toggle {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1001;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            color: var(--text);
+            border-radius: 50%;
+            width: 45px;
+            height: 45px;
+            font-size: 1.1rem;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .mobile-toggle:hover {
+            transform: scale(1.1);
+        }
+
+        /* Theme Toggle Button */
+        .theme-toggle-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1001;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            color: var(--text);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .theme-toggle-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 3px 12px rgba(0,0,0,0.15);
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 280px;
+            height: 100vh;
+            background: var(--card-bg);
+            border-right: 1px solid var(--border);
+            backdrop-filter: blur(20px);
+            z-index: 1000;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        .sidebar-close-btn {
+            display: none;
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: none;
+            border: none;
+            color: var(--text);
+            font-size: 1.5rem;
+            cursor: pointer;
+            z-index: 1001;
+        }
+
+        .sidebar-header {
+            padding: 2rem 1.5rem 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .sidebar-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .sidebar-subtitle {
+            font-size: 0.875rem;
+            color: var(--text-light);
+        }
+
+        .sidebar-content {
+            flex: 1;
+            padding: 1rem 0;
+        }
+
+        .sidebar-section {
+            margin-bottom: 2rem;
+        }
+
+        .sidebar-section-title {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-light);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 0 1.5rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem 1.5rem;
+            color: var(--text);
+            text-decoration: none;
+            transition: all 0.2s ease;
+            font-weight: 500;
+        }
+
+        .sidebar-link:hover {
+            background: var(--primary-light);
+            color: var(--primary);
+        }
+
+        .sidebar-link .icon {
+            width: 1.25rem;
+            margin-right: 0.75rem;
+            text-align: center;
+        }
+
+        .user-info {
+            padding: 1.5rem;
+            border-top: 1px solid var(--border);
+            font-size: 0.875rem;
+            color: var(--text);
+        }
+
+        .user-info p {
+            margin-bottom: 0.5rem;
+        }
+
+        .logout-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem 1.5rem;
+            margin: 0 1.5rem 1.5rem;
+            background: var(--primary);
+            color: white;
+            text-decoration: none;
+            border-radius: 0.75rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .logout-btn:hover {
+            background: #0062c4;
+            transform: translateY(-1px);
+        }
+
+        .logout-btn i {
+            margin-right: 0.5rem;
+        }
+
+        .apple-card {
+            backdrop-filter: blur(10px);
+            background: var(--card-bg);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--border);
+            transition: all 0.3s ease;
+        }
+
+        .note-card {
+            transition: all 0.3s ease;
+        }
+
+        .note-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 113, 227, 0.1);
+        }
+
+        .main-content {
+            margin-left: 280px;
+            transition: margin-left 0.3s ease;
+        }
+
+        .apple-btn {
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        .apple-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 113, 227, 0.2);
+        }
+
+        .empty-state-btn:hover {
+            transform: translateY(-1px);
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .mobile-toggle {
+                display: flex !important;
+            }
+            
+            .sidebar {
+                transform: translateX(-100%);
+                width: 300px;
+                max-width: 85vw;
+                box-shadow: 0 0 20px rgba(0,0,0,0.3);
+            }
+            
+            .sidebar.active {
+                transform: translateX(0);
+            }
+            
+            .sidebar-close-btn {
+                display: block;
+            }
+            
+            .main-content {
+                margin-left: 0;
+                padding-left: 1rem;
+                padding-right: 1rem;
+            }
+
+            .theme-toggle-btn {
+                top: 15px;
+                right: 15px;
+                width: 45px;
+                height: 45px;
+                font-size: 1.1rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .mobile-toggle {
+                width: 40px;
+                height: 40px;
+                font-size: 1rem;
+                top: 15px;
+                left: 15px;
+            }
+            
+            .theme-toggle-btn {
+                top: 10px;
+                right: 10px;
+                width: 40px;
+                height: 40px;
+                font-size: 1rem;
+            }
+        }
+
+        /* Text colors for theme compatibility */
+        .text-main { color: var(--text) !important; }
+        .text-secondary { color: var(--text-light) !important; }
+        .text-primary { color: var(--primary) !important; }
+    </style>
+</head>
+<body class="night-mode-support">
+    <!-- Mobile Overlay -->
+    <div class="mobile-overlay" id="mobileOverlay" onclick="toggleSidebar()"></div>
+
+    <!-- Mobile Toggle Button -->
+    <button class="mobile-toggle" onclick="toggleSidebar()" aria-label="Menüyü Aç/Kapat">
+        <i class="fas fa-bars"></i>
+    </button>
+
+    <!-- Theme Toggle Button -->
+    <button id="themeToggleBtn" class="theme-toggle-btn">
+        <i class="fas fa-moon"></i>
+    </button>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <button class="sidebar-close-btn" onclick="toggleSidebar()">
+            <i class="fas fa-times"></i>
+        </button>
+        <div class="sidebar-header">
+            <div class="sidebar-title">Zirve</div>
+            <div class="sidebar-subtitle">Akıllı Eğitim Asistanınız</div>
+        </div>
+
+        <div class="sidebar-content">
+            <div class="sidebar-section">
+                <div class="sidebar-section-title">Menü</div>
+                <a href="/homescreen" class="sidebar-link">
+                    <span class="icon"><i class="fas fa-home"></i></span> Ana Menü
+                </a>
+                <a href="/dashboard" class="sidebar-link">
+                    <span class="icon"><i class="fas fa-comment-dots"></i></span> Chatbot
+                </a>
+                <a href="/quiz/" class="sidebar-link">
+                    <span class="icon"><i class="fas fa-edit"></i></span> Sınav Yap
+                </a>
+                <a href="/notes" class="sidebar-link">
+                    <span class="icon"><i class="fas fa-sticky-note"></i></span> Notlarım
+                </a>
+                <a href="/past-exams" class="sidebar-link">
+                    <span class="icon"><i class="fas fa-chart-bar"></i></span> Önceki Sınavlar
+                </a>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-section-title">Harici Kaynaklar</div>
+                <a href="https://www.eba.gov.tr" class="sidebar-link" target="_blank">
+                    <span class="icon"><i class="fas fa-book"></i></span> EBA
+                </a>
+                <a href="https://www.morpakampus.com" class="sidebar-link" target="_blank">
+                    <span class="icon"><i class="fas fa-graduation-cap"></i></span> Morpa Kampüs
+                </a>
+                <a href="https://www.tongucdershanesi.com" class="sidebar-link" target="_blank">
+                    <span class="icon"><i class="fas fa-school"></i></span> Tonguç Dershanesi
+                </a>
+                <a href="https://www.khanacademy.org" class="sidebar-link" target="_blank">
+                    <span class="icon"><i class="fas fa-globe"></i></span> Khan Academy
+                </a>
+                <a href="https://www.coursera.org" class="sidebar-link" target="_blank">
+                    <span class="icon"><i class="fas fa-laptop-code"></i></span> Coursera
+                </a>
+                <a href="https://www.udemy.com" class="sidebar-link" target="_blank">
+                    <span class="icon"><i class="fas fa-video"></i></span> Udemy
+                </a>
+                <a href="https://www.google.com/search?q=sınav+takvimleri" class="sidebar-link" target="_blank">
+                    <span class="icon"><i class="fas fa-calendar-alt"></i></span> Sınav Takvimleri
+                </a>
+                <a href="https://www.wolframalpha.com" class="sidebar-link" target="_blank">
+                    <span class="icon"><i class="fas fa-square-root-alt"></i></span> Wolfram Alpha
+                </a>
+            </div>
+        </div>
+
+        <div class="user-info">
+            <p>Hoş Geldin <strong><%= user.fullname || user.username || 'Misafir' %></strong></p>
+            <p>Sınıf <strong><%= user.class || 'Belirtilmedi' %></strong></p>
+            <p>Alan <strong><%= user.department || 'Belirtilmedi' %></strong></p>
+        </div>
+
+        <a href="/logout" class="logout-btn">
+            <i class="fas fa-sign-out-alt"></i>
+            Çıkış Yap
+        </a>
+    </div>
+    
+    <div class="main-content">
+        <div class="p-4 md:p-8">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8">
+                <div class="mb-6 md:mb-0">
+                    <h2 class="text-3xl font-semibold flex items-center text-main">
+                        <i class="fas fa-sticky-note mr-3 text-primary"></i>
+                        <span class="bg-gradient-to-r from-blue-600 to-blue-800 bg-clip-text text-transparent">Notlarım</span>
+                    </h2>
+                    <p class="text-secondary mt-2">Öğrenme yolculuğunuzdaki değerli notlarınız</p>
+                </div>
+                
+                <div class="apple-card p-4 rounded-xl">
+                    <div class="text-center">
+                        <p class="text-2xl font-bold text-primary"><%= notes ? notes.length : 0 %></p>
+                        <p class="text-sm text-secondary">Toplam Not</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex flex-col md:flex-row justify-between items-center gap-4 mb-8">
+                <a href="/notes/new" class="apple-btn px-5 py-3 bg-gradient-to-r from-blue-600 to-blue-700 text-white font-semibold rounded-xl flex items-center w-full md:w-auto justify-center">
+                    <i class="fas fa-plus-circle mr-2"></i> 
+                    <span>Yeni Not Ekle</span>
+                </a>
+                
+                <div class="relative w-full md:w-64">
+                    <input 
+                        type="text" 
+                        id="searchInput" 
+                        placeholder="Notlarda ara..." 
+                        class="w-full pl-10 pr-4 py-2 rounded-xl border border-gray-200 focus:border-blue-600 focus:ring-2 focus:ring-blue-100 transition bg-white text-gray-900"
+                        style="background: var(--card-bg); color: var(--text); border-color: var(--border);"
+                    />
+                    <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-secondary"></i>
+                </div>
+            </div>
+
+            <div id="notesList" class="grid gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
+                <% if (notes && notes.length > 0) { %>
+                    <% notes.forEach(function(note, index) { %>
+                        <div 
+                            class="note-card apple-card p-6 rounded-xl flex flex-col animate-fade-in-up" 
+                            data-id="<%= note.id %>"
+                            style="animation-delay: <%= (index * 0.05) + 's' %>"
+                        >
+                            <div class="flex justify-between items-start mb-4">
+                                <div class="flex-1 min-w-0">
+                                    <h3 class="text-xl font-semibold text-main truncate"><%= note.title || 'Başlıksız Not' %></h3>
+                                    <div class="text-xs font-medium text-secondary bg-gray-100 px-2 py-1 rounded-full inline-block mt-2" style="background: var(--primary-light); color: var(--primary);">
+                                        <i class="fas fa-file-text mr-1"></i> Not
+                                    </div>
+                                </div>
+                                <div class="flex space-x-2">
+                                    <a 
+                                        href="/notes/edit/<%= note.id %>" 
+                                        class="p-2 rounded-full hover:bg-gray-100 text-primary transition-colors" 
+                                        title="Düzenle"
+                                    >
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <button 
+                                        class="p-2 rounded-full hover:bg-gray-100 text-red-500 transition-colors" 
+                                        data-id="<%= note.id %>" 
+                                        title="Sil"
+                                    >
+                                        <i class="fas fa-trash-alt"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="text-secondary line-clamp-3 mb-4">
+                                <% 
+                                    let contentPreview = note.content || '';
+                                    if (contentPreview.length > 150) {
+                                        contentPreview = contentPreview.substring(0, 150) + '...';
+                                    }
+                                %>
+                                <%- contentPreview %>
+                            </div>
+                            
+                            <div class="mt-auto flex justify-between items-center text-sm text-secondary border-t pt-4" style="border-color: var(--border);">
+                                <div class="flex items-center">
+                                    <i class="fas fa-clock mr-2"></i>
+                                    <span><%= note.createdAt ? new Date(note.createdAt).toLocaleDateString('tr-TR', { 
+                                        day: 'numeric', 
+                                        month: 'short', 
+                                        year: 'numeric',
+                                        hour: '2-digit',
+                                        minute: '2-digit'
+                                    }) : 'Tarih bilinmiyor' %></span>
+                                </div>
+                            </div>
+                        </div>
+                    <% }); %>
+                <% } else { %>
+                    <div class="empty-state col-span-full apple-card flex flex-col items-center justify-center py-16 rounded-xl text-center animate-fade-in">
+                        <div class="text-6xl mb-4" style="color: var(--text-light);">
+                            <i class="fas fa-sticky-note"></i>
+                        </div>
+                        <h3 class="text-2xl font-semibold text-main">Henüz not yok</h3>
+                        <p class="text-secondary mt-2">İlk notunuzu oluşturmak için "Yeni Not Ekle" butonuna tıklayın</p>
+                        <a href="/notes/new" class="empty-state-btn mt-6 bg-blue-100 text-primary hover:bg-blue-200 transition-colors py-3 px-6 rounded-full font-medium">
+                            <i class="fas fa-plus mr-2"></i> İlk Notumu Oluştur
+                        </a>
+                    </div>
+                <% } %>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Mobile Sidebar JavaScript
+        function toggleSidebar() {
+            const sidebar = document.querySelector('.sidebar');
+            const overlay = document.getElementById('mobileOverlay');
+            
+            if (sidebar && overlay) {
+                sidebar.classList.toggle('active');
+                overlay.classList.toggle('active');
+                document.body.style.overflow = sidebar.classList.contains('active') ? 'hidden' : '';
+            } else {
+                console.error('Sidebar veya overlay bulunamadı!');
+            }
+        }
+
+        // Pencere boyutu değiştiğinde sidebar'ı kapat
+        window.addEventListener('resize', function() {
+            if (window.innerWidth >= 769) {
+                const sidebar = document.querySelector('.sidebar');
+                const overlay = document.getElementById('mobileOverlay');
+                if (sidebar && overlay) {
+                    sidebar.classList.remove('active');
+                    overlay.classList.remove('active');
+                    document.body.style.overflow = '';
+                }
+            }
+        });
+
+        // ESC tuşu ile sidebar'ı kapat
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                const sidebar = document.querySelector('.sidebar');
+                const overlay = document.getElementById('mobileOverlay');
+                if (sidebar && overlay && sidebar.classList.contains('active')) {
+                    sidebar.classList.remove('active');
+                    overlay.classList.remove('active');
+                    document.body.style.overflow = '';
+                }
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Theme toggle functionality
+            const themeToggleBtn = document.getElementById('themeToggleBtn');
+            const body = document.body;
+
+            if (themeToggleBtn) {
+                // Sayfa yüklendiğinde localStorage'dan tema tercihini kontrol et
+                const currentTheme = localStorage.getItem('theme');
+                if (currentTheme === 'dark') {
+                    body.classList.add('night-mode');
+                    themeToggleBtn.innerHTML = '<i class="fas fa-sun"></i>';
+                } else {
+                    body.classList.remove('night-mode');
+                    themeToggleBtn.innerHTML = '<i class="fas fa-moon"></i>';
+                }
+
+                // Butona tıklandığında temayı değiştir
+                themeToggleBtn.addEventListener('click', () => {
+                    body.classList.toggle('night-mode');
+                    localStorage.setItem('theme', body.classList.contains('night-mode') ? 'dark' : 'light');
+                    themeToggleBtn.innerHTML = body.classList.contains('night-mode') ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>';
+                });
+            }
+
+            // Arama fonksiyonu
+            const searchInput = document.getElementById('searchInput');
+            if (searchInput) {
+                searchInput.addEventListener('input', (e) => {
+                    const searchTerm = e.target.value.toLowerCase();
+                    const noteCards = document.querySelectorAll('.note-card');
+                    
+                    noteCards.forEach(card => {
+                        const title = card.querySelector('h3').textContent.toLowerCase();
+                        const content = card.querySelector('div.text-secondary').textContent.toLowerCase();
+                        
+                        if (title.includes(searchTerm) || content.includes(searchTerm)) {
+                            card.style.display = 'flex';
+                        } else {
+                            card.style.display = 'none';
+                        }
+                    });
+                });
+            }
+
+            // Not silme
+            const notesList = document.getElementById('notesList');
+            if (notesList) {
+                notesList.addEventListener('click', async (e) => {
+                    if (e.target.closest('button[title="Sil"]')) {
+                        const button = e.target.closest('button');
+                        const noteId = button.dataset.id;
+                        const noteCard = button.closest('.note-card');
+                        const noteTitle = noteCard.querySelector('h3').textContent;
+
+                        if (confirm(`"${noteTitle}" adlı notu silmek istediğinizden emin misiniz?`)) {
+                            try {
+                                noteCard.classList.add('animate__animated', 'animate__fadeOut');
+                                
+                                const response = await fetch(`/api/notes/${noteId}`, {
+                                    method: 'DELETE',
+                                });
+
+                                if (response.ok) {
+                                    setTimeout(() => {
+                                        showNotification('Not başarıyla silindi!', 'success');
+                                        noteCard.remove();
+                                    }, 500);
+                                } else {
+                                    const data = await response.json();
+                                    throw new Error(data.error || 'Bir sorun oluştu.');
+                                }
+                            } catch (error) {
+                                console.error('Not silme hatası:', error);
+                                noteCard.classList.remove('animate__fadeOut');
+                                showNotification(`Hata: ${error.message}`, 'error');
+                            }
+                        }
+                    }
+                });
+            }
+
+            function showNotification(message, type = 'info') {
+                const notification = document.createElement('div');
+                notification.className = `fixed bottom-4 right-4 z-50 p-4 rounded-xl shadow-lg flex items-center space-x-3 text-white animate__animated animate__fadeInRight bg-${type === 'success' ? 'green' : 'red'}-500`;
+                notification.innerHTML = `
+                    <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i>
+                    <span>${message}</span>
+                `;
+                
+                document.body.appendChild(notification);
+                
+                setTimeout(() => {
+                    notification.classList.add('animate__fadeOutRight');
+                    setTimeout(() => notification.remove(), 500);
+                }, 3000);
+            }
+        });
+    </script>
+</body>
+</html>

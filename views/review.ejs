@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Soru İncelemesi - Zirve</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=SF+Pro+Display:wght@300;400;500;600;700&display=swap');
+        
+        :root {
+            --primary: #0071e3;
+            --primary-light: rgba(0, 113, 227, 0.1);
+            --primary-dark: #0062c4;
+            --text: #1d1d1f;
+            --text-light: #86868b;
+            --bg: #f5f5f7;
+            --card-bg: rgba(255, 255, 255, 0.8);
+            --border: rgba(134, 134, 139, 0.2);
+            --grid-color: rgba(0, 0, 0, 0.1);
+            --accent: #1e40af;
+            /* Night mode variables */
+            --night-bg: #1a1a1a;
+            --night-card-bg: rgba(35, 35, 35, 0.9);
+            --night-text: #e6e6e6;
+            --night-text-light: #999999;
+            --night-border: rgba(255, 255, 255, 0.15);
+            --night-grid-color: rgba(255, 255, 255, 0.07);
+        }
+
+        .night-mode {
+            --bg: var(--night-bg);
+            --card-bg: var(--night-card-bg);
+            --text: var(--night-text);
+            --text-light: var(--night-text-light);
+            --border: var(--night-border);
+            --grid-color: var(--night-grid-color);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg);
+            background-image: 
+                linear-gradient(var(--grid-color) 0.1em, transparent 0.1em), 
+                linear-gradient(90deg, var(--grid-color) 0.1em, transparent 0.1em);
+            background-size: 1.5em 1.5em;
+            animation: gridMove 20s linear infinite;
+            color: var(--text);
+            transition: background 0.3s ease, color 0.3s ease;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+        }
+
+        @keyframes gridMove {
+            0% { background-position: 0 0, 0 0; }
+            100% { background-position: 1.5em 1.5em, 1.5em 1.5em; }
+        }
+
+        .navbar {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            padding: 15px 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .navbar-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .navbar-brand {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--primary);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .navbar-nav {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .nav-btn {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            color: white;
+            text-decoration: none;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 113, 227, 0.2);
+            background: linear-gradient(135deg, var(--primary-dark) 0%, #1e3a8a 100%);
+        }
+
+        .main-content {
+            flex-grow: 1;
+            max-width: 800px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .review-container {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.05);
+            padding: 40px;
+            animation: fadeInUp 0.8s ease forwards;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                transform: translateY(30px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .review-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .review-header h1 {
+            font-size: 2rem;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .review-header .badges {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            padding: 8px 16px;
+            background: var(--primary-light);
+            color: var(--primary);
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .question-container {
+            background: rgba(255, 255, 255, 0.6);
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--primary);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            transition: all 0.3s ease;
+        }
+
+        .night-mode .question-container {
+            background: rgba(45, 45, 45, 0.6);
+        }
+
+        .question-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            gap: 12px;
+        }
+
+        .question-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--primary-light);
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+        }
+
+        .question-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .question-text {
+            font-size: 1.1rem;
+            color: var(--text);
+            line-height: 1.6;
+            margin-bottom: 30px;
+            white-space: pre-line;
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .option-item {
+            display: flex;
+            align-items: flex-start;
+            padding: 20px;
+            border-radius: 12px;
+            border: 2px solid var(--border);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .option-item.correct {
+            background: var(--primary-light);
+            border-color: var(--primary);
+            border-left: 6px solid var(--primary);
+        }
+
+        .option-item.incorrect {
+            background: rgba(0, 113, 227, 0.05);
+            border-color: var(--primary);
+            border-left: 6px solid var(--primary);
+        }
+
+        .option-item.neutral {
+            background: rgba(255, 255, 255, 0.8);
+            border-color: var(--border);
+        }
+
+        .night-mode .option-item.neutral {
+            background: rgba(55, 55, 55, 0.8);
+        }
+
+        .option-key {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            margin-right: 15px;
+            margin-top: 2px;
+            flex-shrink: 0;
+        }
+
+        .option-item.correct .option-key {
+            background: var(--primary-light);
+            color: var(--primary);
+        }
+
+        .option-item.incorrect .option-key {
+            background: var(--primary-light);
+            color: var(--primary);
+        }
+
+        .option-item.neutral .option-key {
+            background: var(--card-bg);
+            color: var(--text-light);
+            border: 2px solid var(--border);
+        }
+
+        .option-content {
+            flex-grow: 1;
+        }
+
+        .option-text {
+            font-size: 1rem;
+            color: var(--text);
+            line-height: 1.4;
+            margin-bottom: 8px;
+            white-space: pre-line;
+        }
+
+        .option-status {
+            font-size: 0.9rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .option-item.correct .option-status {
+            color: var(--primary);
+        }
+
+        .option-item.incorrect .option-status {
+            color: var(--primary);
+        }
+
+        .explanation-container {
+            background: var(--primary-light);
+            border: 1px solid var(--primary);
+            border-left: 4px solid var(--primary);
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 30px;
+        }
+
+        .explanation-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .explanation-icon {
+            color: var(--primary);
+            font-size: 1.2rem;
+        }
+
+        .explanation-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .explanation-text {
+            color: var(--text);
+            line-height: 1.6;
+            white-space: pre-line;
+        }
+
+        .navigation-section {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            gap: 15px;
+        }
+
+        .nav-button {
+            padding: 14px 24px;
+            border-radius: 12px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        .nav-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 113, 227, 0.2);
+        }
+
+        .nav-button.prev {
+            background: var(--card-bg);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .nav-button.prev:hover {
+            background: var(--primary-light);
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .nav-button.next {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            color: white;
+        }
+
+        .nav-button.next:hover {
+            background: linear-gradient(135deg, var(--primary-dark) 0%, #1e3a8a 100%);
+        }
+
+        .nav-button.back {
+            background: var(--card-bg);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .nav-button.back:hover {
+            background: var(--primary-light);
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .theme-toggle-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            color: var(--text);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .theme-toggle-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 3px 12px rgba(0,0,0,0.15);
+        }
+
+        /* Responsive */
+        @media screen and (max-width: 768px) {
+            body {
+                padding: 15px;
+            }
+
+            .navbar {
+                padding: 12px 20px;
+                border-radius: 12px;
+            }
+
+            .navbar-content {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+
+            .navbar-brand {
+                font-size: 1.3rem;
+            }
+
+            .theme-toggle-btn {
+                top: 15px;
+                right: 15px;
+                width: 45px;
+                height: 45px;
+                font-size: 1.1rem;
+            }
+
+            .review-container {
+                padding: 30px 20px;
+                border-radius: 15px;
+            }
+
+            .review-header h1 {
+                font-size: 1.5rem;
+                flex-direction: column;
+                gap: 8px;
+            }
+
+            .review-header .badges {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .question-container {
+                padding: 20px;
+            }
+
+            .question-text {
+                font-size: 1rem;
+                margin-bottom: 20px;
+            }
+
+            .option-item {
+                padding: 15px;
+            }
+
+            .navigation-section {
+                flex-direction: column;
+                gap: 12px;
+            }
+
+            .nav-button {
+                justify-content: center;
+                width: 100%;
+            }
+        }
+
+        @media screen and (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+
+            .theme-toggle-btn {
+                top: 10px;
+                right: 10px;
+                width: 40px;
+                height: 40px;
+                font-size: 1rem;
+            }
+
+            .review-container {
+                padding: 25px 15px;
+                border-radius: 12px;
+            }
+
+            .review-header h1 {
+                font-size: 1.3rem;
+            }
+
+            .question-container {
+                padding: 15px;
+            }
+
+            .explanation-container {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <button id="themeToggleBtn" class="theme-toggle-btn">
+        <i class="fas fa-moon"></i>
+    </button>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="navbar-content">
+            <a href="/homescreen" class="navbar-brand">
+                <i class="fas fa-home"></i>
+                Zirve
+            </a>
+            <div class="navbar-nav">
+                <a href="/quiz/result" class="nav-btn">
+                    <i class="fas fa-chart-bar"></i>
+                    Sonuçlar
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div class="review-container">
+            <!-- Header Section -->
+            <div class="review-header">
+                <h1>
+                    <i class="fas fa-search text-primary"></i>
+                    Soru İncelemesi
+                </h1>
+                <div class="badges">
+                    <span class="badge">Matematik</span>
+                    <span class="badge">Soru 1 / 3</span>
+                </div>
+            </div>
+
+            <!-- Question Container -->
+            <div class="question-container">
+                <div class="question-header">
+                    <div class="question-icon">
+                        <i class="fas fa-question"></i>
+                    </div>
+                    <div class="question-title">Soru</div>
+                </div>
+
+                <div class="question-text">
+                    Aşağıdaki sayılardan hangisi 12'nin katıdır?
+                </div>
+
+                <!-- Options -->
+                <div class="options-container">
+                    <div class="option-item correct">
+                        <div class="option-key">A</div>
+                        <div class="option-content">
+                            <div class="option-text">25</div>
+                            <div class="option-status">
+                                <i class="fas fa-times-circle"></i>
+                                Senin cevabın (Yanlış)
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="option-item correct">
+                        <div class="option-key">B</div>
+                        <div class="option-content">
+                            <div class="option-text">36</div>
+                            <div class="option-status">
+                                <i class="fas fa-check-circle"></i>
+                                Doğru cevap
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="option-item neutral">
+                        <div class="option-key">C</div>
+                        <div class="option-content">
+                            <div class="option-text">45</div>
+                        </div>
+                    </div>
+
+                    <div class="option-item neutral">
+                        <div class="option-key">D</div>
+                        <div class="option-content">
+                            <div class="option-text">55</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Explanation -->
+                <div class="explanation-container">
+                    <div class="explanation-header">
+                        <i class="fas fa-lightbulb explanation-icon"></i>
+                        <div class="explanation-title">Çözüm Açıklaması</div>
+                    </div>
+                    <div class="explanation-text">
+                        12'nin katları: 12, 24, 36, 48, 60... şeklinde devam eder.
+
+                        Verilen seçenekleri kontrol edelim:
+                        A) 25 ÷ 12 = 2.08... (tam bölünmez)
+                        B) 36 ÷ 12 = 3 (tam bölünür)
+                        C) 45 ÷ 12 = 3.75 (tam bölünmez)
+                        D) 55 ÷ 12 = 4.58... (tam bölünmez)
+
+                        Dolayısıyla doğru cevap B) 36'dır.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigation -->
+            <div class="navigation-section">
+                <div></div>
+                <a href="/quiz/review/1" class="nav-button next">
+                    Sonraki Soru
+                    <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Theme toggle functionality
+        document.addEventListener('DOMContentLoaded', () => {
+            const themeToggleBtn = document.getElementById('themeToggleBtn');
+            const body = document.body;
+
+            // Check localStorage for theme preference on page load
+            const currentTheme = localStorage.getItem('theme');
+            if (currentTheme === 'dark') {
+                body.classList.add('night-mode');
+                themeToggleBtn.innerHTML = '<i class="fas fa-sun"></i>';
+            } else {
+                themeToggleBtn.innerHTML = '<i class="fas fa-moon"></i>';
+            }
+
+            // Theme toggle button click handler
+            themeToggleBtn.addEventListener('click', () => {
+                body.classList.toggle('night-mode');
+
+                if (body.classList.contains('night-mode')) {
+                    localStorage.setItem('theme', 'dark');
+                    themeToggleBtn.innerHTML = '<i class="fas fa-sun"></i>';
+                } else {
+                    localStorage.setItem('theme', 'light');
+                    themeToggleBtn.innerHTML = '<i class="fas fa-moon"></i>';
+                }
+            });
+        });
+
+        // Sample navigation functions
+        function navigateToQuestion(index) {
+            // This would typically navigate to the specific question
+            window.location.href = `/quiz/review/${index}`;
+        }
+
+        function goToResults() {
+            window.location.href = '/quiz/result';
+        }
+
+        function goToHome() {
+            window.location.href = '/homescreen';
+        }
+    </script>
+</body>
+</html>
